@@ -2,29 +2,65 @@
 
 namespace ReportGenerator;
 
-public class CSVReportGenerator(List<Dictionary<string, string>> input) : IReportGenerator
+public sealed class CsvReportGenerator : IReportGenerator
 {
-    public List<Dictionary<string, string>> InputData { get; set; } = input;
+    public List<Dictionary<string, string>> InputData { get; set; } = new();
+
+    public string? Title { get; set; }
+    public List<string> ReportHeaderLines { get; } = new();
+    public List<string> ReportFooterLines { get; } = new();
+
+    public bool IncludeColumnHeaderRow { get; set; } = true;
+
+    // CSV específico
+    public char Delimiter { get; set; } = ',';
 
     public string GenerateReport()
     {
-        if ((InputData?.Count ?? 0) == 0)
-            throw new InvalidOperationException("Input data is null or empty.");
+        var sb = new StringBuilder();
 
-        var report = new StringBuilder();
+        // (A) Cabeçalho do relatório
+        if (!string.IsNullOrWhiteSpace(Title))
+            sb.AppendLine($"# {Title}");
 
-        var header = string.Join(';', InputData.First().Keys.ToList());
+        foreach (var h in ReportHeaderLines)
+            sb.AppendLine($"# {h}");
 
-        report.AppendLine(header);
+        if (!string.IsNullOrWhiteSpace(Title) || ReportHeaderLines.Count > 0)
+            sb.AppendLine();
 
-        foreach (var record in InputData)
+        // (B) Linha de nomes das colunas
+        if (IncludeColumnHeaderRow && InputData.Count > 0)
         {
-            var line = string.Join(';', record.Values.ToList());
-            report.AppendLine(line);
+            sb.AppendLine(string.Join(Delimiter, InputData[0].Keys));
         }
 
-        File.WriteAllText("report.csv", report.ToString(), Encoding.UTF8);
+        // (C) Linhas de dados
+        foreach (var row in InputData)
+        {
+            sb.AppendLine(string.Join(Delimiter, row.Values));
+        }
 
-        return Path.GetFullPath("report.csv"); ;
+        // (D) Rodapé
+        if (ReportFooterLines.Count > 0)
+        {
+            sb.AppendLine();
+            foreach (var f in ReportFooterLines)
+                sb.AppendLine($"# {f}");
+        }
+
+        return sb.ToString();
+    }
+
+    public string GenerateReport(string filePath)
+    {
+        var content = GenerateReport();
+
+        var dir = Path.GetDirectoryName(filePath);
+        if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
+            Directory.CreateDirectory(dir!);
+
+        File.WriteAllText(filePath, content, Encoding.UTF8);
+        return Path.GetFullPath(filePath);
     }
 }

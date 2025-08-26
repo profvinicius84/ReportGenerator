@@ -1,27 +1,25 @@
-﻿List<Dictionary<string, string>> data = new()
+﻿using ReportGenerator;
+
+var gen = new CsvReportGenerator
 {
-    new Dictionary<string, string>
-    {
-        { "Nome", "Alice" },
-        { "Idade", "30" },
-        { "Cidade", "São Paulo" }
-    },
-    new Dictionary<string, string>
-    {
-        { "Nome", "Roberto" },
-        { "Idade", "25" },
-        { "Cidade", "Salvador" }
-    },
-    new Dictionary<string, string>
-    {
-        { "Nome", "Carlos" },
-        { "Idade", "35" },
-        { "Cidade", "Rio de Janeiro" }
-    }
+    Title = "Relatório de Pessoas",
+    Delimiter = ';',
+    IncludeColumnHeaderRow = true
 };
 
-Console.WriteLine("Gerando relatório...");
+gen.ReportHeaderLines.Add("Gerado em: " + DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
+gen.ReportFooterLines.Add("Fim do relatório");
 
-var generator = new ReportGenerator.CSVReportGenerator(data);
+// Dados
+gen.InputData = new List<Dictionary<string, string>>
+{
+    new() { ["Nome"] = "Ana",   ["Idade"] = "34", ["Cidade"] = "São Paulo" },
+    new() { ["Nome"] = "Bruno", ["Idade"] = "28", ["Cidade"] = "Rio de Janeiro" }
+};
 
-Console.WriteLine($"Relatório Gerado: {generator.GenerateReport()}");
+// Visualizar no console
+Console.WriteLine(gen.GenerateReport());
+
+// Salvar em arquivo
+var path = gen.GenerateReport("out/pessoas.csv");
+Console.WriteLine("Arquivo gerado em: " + path);
