@@ -2,7 +2,7 @@
 
 namespace ReportGenerator;
 
-public class CSVReportGenerator(List<Dictionary<string, string>> input) : IReportGenerator
+public class ReportGenerator(List<Dictionary<string, string>> input) 
 {
     public List<Dictionary<string, string>> InputData { get; set; } = input;
 

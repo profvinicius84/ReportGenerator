@@ -22,6 +22,6 @@
 
 Console.WriteLine("Gerando relatório...");
 
-var generator = new ReportGenerator.CSVReportGenerator(data);
+var generator = new ReportGenerator.ReportGenerator(data);
 
 Console.WriteLine($"Relatório Gerado: {generator.GenerateReport()}");
